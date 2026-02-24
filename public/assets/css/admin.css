@@ -1,0 +1,147 @@
+*{
+    box-sizing:border-box;
+    font-family:'Poppins', sans-serif;
+}
+
+body{
+    margin:0;
+    background:#f4f6fb;
+}
+
+/* LAYOUT */
+.admin-container{
+    display:flex;
+    min-height:100vh;
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:260px;
+    background:#0b1c2d;
+    color:white;
+    display:flex;
+    flex-direction:column;
+    padding:30px 20px;
+}
+
+.brand{
+    font-size:22px;
+    font-weight:600;
+    margin-bottom:40px;
+}
+
+.brand span{
+    color:#c9a227;
+}
+
+.sidebar nav a{
+    color:white;
+    text-decoration:none;
+    padding:12px 15px;
+    border-radius:10px;
+    margin-bottom:10px;
+    display:block;
+    transition:0.3s;
+}
+
+.sidebar nav a:hover{
+    background:rgba(255,255,255,0.1);
+}
+
+.logout{
+    margin-top:auto;
+    background:#c0392b;
+}
+
+/* MAIN */
+.admin-main{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+}
+
+/* TOPO */
+.admin-top{
+    background:white;
+    padding:20px 30px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 5px 20px rgba(0,0,0,0.05);
+}
+
+/* CONTEÚDO */
+.admin-content{
+    padding:30px;
+}
+
+/* DASHBOARD CARDS */
+.stats{
+    display:grid;
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+    gap:25px;
+    margin-bottom:30px;
+}
+
+.stat-card{
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.05);
+}
+
+.stat-card h3{
+    font-size:14px;
+    color:#6b7280;
+}
+
+.stat-card p{
+    font-size:28px;
+    font-weight:600;
+}
+
+/* TABELA */
+.table-box{
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.05);
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+table th, table td{
+    padding:12px;
+    text-align:left;
+    border-bottom:1px solid #eee;
+}
+
+/* FORM */
+.form-box{
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.05);
+}
+
+.form-box input, 
+.form-box select, 
+.form-box textarea, 
+.form-box button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border-radius:8px;
+    border:1px solid #ddd;
+}
+
+.form-box button{
+    background:#0b1c2d;
+    color:white;
+    border:none;
+    cursor:pointer;
+    font-weight:500;
+}
