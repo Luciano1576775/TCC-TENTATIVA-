@@ -1,60 +1,73 @@
 <?php
-require_once __DIR__ . '/../../config/db.php';
+/**
+ * Controlador do Site (Área Pública)
+ * Sistema de Gestão Imobiliária
+ */
+
 require_once __DIR__ . '/../models/Imovel.php';
+require_once __DIR__ . '/../models/Contato.php';
 
 class SiteController {
+    private $imovelModel;
+    private $contatoModel;
 
-    public function home(){
-        $imoveis = Imovel::all();
-        require_once __DIR__ . '/../views/layout/header.php';
-        require_once __DIR__ . '/../views/site/home.php';
-        require_once __DIR__ . '/../views/layout/footer.php';
+    public function __construct() {
+        $this->imovelModel = new Imovel();
+        $this->contatoModel = new Contato();
     }
 
-    public function imoveis(){
-        global $pdo;
+    public function home() {
+        $destaques = $this->imovelModel->getDestaques(6);
+        $imoveisRecentes = $this->imovelModel->getRecent(8);
+        $stats = $this->imovelModel->getStats();
 
-        $where = [];
-        $params = [];
-
-        if(!empty($_GET['cidade'])){
-            $where[] = "cidade=?";
-            $params[] = $_GET['cidade'];
-        }
-
-        if(!empty($_GET['tipo'])){
-            $where[] = "tipo=?";
-            $params[] = $_GET['tipo'];
-        }
-
-        if(!empty($_GET['finalidade'])){
-            $where[] = "finalidade=?";
-            $params[] = $_GET['finalidade'];
-        }
-
-        $sql = "SELECT * FROM imoveis";
-        if($where){
-            $sql .= " WHERE " . implode(" AND ", $where);
-        }
-
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute($params);
-        $imoveis = $stmt->fetchAll();
-
-        require_once __DIR__ . '/../views/layout/header.php';
-        require_once __DIR__ . '/../views/site/imoveis.php';
-        require_once __DIR__ . '/../views/layout/footer.php';
+        return [
+            'destaques' => $destaques,
+            'recentes' => $imoveisRecentes,
+            'stats' => $stats
+        ];
     }
 
-    public function detalhe(){
-        global $pdo;
-        $id = $_GET['id'];
-        $stmt = $pdo->prepare("SELECT * FROM imoveis WHERE id=?");
-        $stmt->execute([$id]);
-        $imovel = $stmt->fetch();
+    public function imoveis($tipo = null) {
+        if ($tipo) {
+            return $this->imovelModel->getByTipo($tipo);
+        }
+        return $this->imovelModel->getAll(12);
+    }
 
-        require_once __DIR__ . '/../views/layout/header.php';
-        require_once __DIR__ . '/../views/site/detalhe.php';
-        require_once __DIR__ . '/../views/layout/footer.php';
+    public function filtrar($filtros) {
+        return $this->imovelModel->search($filtros);
+    }
+
+    public function detalhe($id) {
+        return $this->imovelModel->findById($id);
+    }
+
+    public function enviarContato($data) {
+        $required = ['nome', 'email', 'assunto', 'mensagem'];
+        
+        foreach ($required as $field) {
+            if (empty($data[$field])) {
+                return ['success' => false, 'message' => "Campo {$field} é obrigatório."];
+            }
+        }
+
+        if (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
+            return ['success' => false, 'message' => 'E-mail inválido.'];
+        }
+
+        if ($this->contatoModel->create($data)) {
+            return ['success' => true, 'message' => 'Mensagem enviada com sucesso! Entraremos em contato em breve.'];
+        }
+
+        return ['success' => false, 'message' => 'Erro ao enviar mensagem. Tente novamente.'];
+    }
+
+    public function buscar($query) {
+        return $this->imovelModel->search([
+            'cidade' => $query,
+            'limit' => 10
+        ]);
     }
 }
+?>

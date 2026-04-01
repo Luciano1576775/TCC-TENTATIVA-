@@ -1,62 +1,96 @@
 <?php
-session_start();
-require_once __DIR__ . '/../config/db.php';
+/**
+ * Login - Painel Administrativo
+ */
 
-if($_SERVER['REQUEST_METHOD'] === 'POST'){
+require_once __DIR__ . '/../app/controllers/AuthController.php';
 
-    $usuario = trim($_POST['usuario'] ?? '');
-    $senha   = trim($_POST['senha'] ?? '');
+$authController = new AuthController();
 
-    if($usuario && $senha){
+if ($authController->isLoggedIn()) {
+    header('Location: dashboard.php');
+    exit;
+}
 
-        $stmt = $pdo->prepare("SELECT * FROM admins WHERE usuario = :usuario LIMIT 1");
-        $stmt->bindParam(':usuario', $usuario, PDO::PARAM_STR);
-        $stmt->execute();
-
-        $admin = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        if($admin){
-            if(password_verify($senha, $admin['senha'])){
-                $_SESSION['admin'] = $admin['id'];
-                $_SESSION['nivel'] = $admin['nivel'];
-
-                header("Location: dashboard.php");
-                exit;
-            } else {
-                $erro = "Senha inválida";
-            }
-        } else {
-            $erro = "Usuário não encontrado";
-        }
-
-    } else {
-        $erro = "Preencha todos os campos";
-    }
+$result = null;
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $result = $authController->login();
 }
 ?>
-
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<title>Login Admin</title>
-<link rel="stylesheet" href="css/admin.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Painel Administrativo</title>
+    <link rel="stylesheet" href="../public/assets/css/style.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
+<body class="auth-page">
+    <div class="auth-container" style="min-height: 100vh; display: flex; align-items: center; justify-content: center;">
+        <div class="auth-card" style="max-width: 400px; width: 100%;">
+            <div class="auth-header">
+                <i class="fas fa-user-shield"></i>
+                <h1>Área Administrativa</h1>
+                <p>Faça login para acessar o painel</p>
+            </div>
 
-<body class="login-page">
+            <?php if ($result): ?>
+                <?php if ($result['success']): ?>
+                    <div class="alert alert-success">
+                        <?php echo $result['message']; ?>
+                    </div>
+                    <script>
+                        setTimeout(function() {
+                            window.location.href = '<?php echo $result['redirect']; ?>';
+                        }, 1500);
+                    </script>
+                <?php else: ?>
+                    <div class="alert alert-danger">
+                        <?php echo $result['message']; ?>
+                    </div>
+                <?php endif; ?>
+            <?php endif; ?>
 
-<form method="POST" class="login-box">
-<h2>Painel Administrativo</h2>
+            <form method="POST" action="" class="auth-form">
+                <div class="form-group">
+                    <label for="email">
+                        <i class="fas fa-envelope"></i> E-mail
+                    </label>
+                    <input type="email" id="email" name="email" required 
+                           placeholder="admin@imobiliaria.com"
+                           autocomplete="email">
+                </div>
 
-<?php if(isset($erro)): ?>
-<p class="erro"><?= $erro ?></p>
-<?php endif; ?>
+                <div class="form-group">
+                    <label for="senha">
+                        <i class="fas fa-lock"></i> Senha
+                    </label>
+                    <input type="password" id="senha" name="senha" required 
+                           placeholder="••••••••"
+                           autocomplete="current-password">
+                </div>
 
-<input type="text" name="usuario" placeholder="Usuário" autocomplete="off" required>
-<input type="password" name="senha" placeholder="Senha" required>
+                <button type="submit" class="btn btn-primary btn-lg btn-block">
+                    <i class="fas fa-sign-in-alt"></i> Entrar
+                </button>
+            </form>
 
-<button type="submit">Entrar</button>
-</form>
+            <div class="auth-footer">
+                <p>
+                    <a href="../public/login.php">
+                        <i class="fas fa-arrow-left"></i> Voltar para o site
+                    </a>
+                </p>
+            </div>
 
+            <div class="demo-info" style="margin-top: 20px;">
+                <h4><i class="fas fa-info-circle"></i> Dados de acesso</h4>
+                <p><strong>E-mail:</strong> admin@imobiliaria.com</p>
+                <p><strong>Senha:</strong> admin123</p>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
